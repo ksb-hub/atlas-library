@@ -31,9 +31,19 @@ summary: 정체성·1% 복리·4법칙·2분 법칙·환경설계 — 습관 설
 ## 흔한 실수
 목표(outcome)에만 집중하고 정체성을 안 바꾼다. 너무 큰 습관으로 시작해 2분 법칙을 어긴다. 의지력을 믿고 환경을 방치한다.
 
+## 현황
+
+**핵심 메시지** — 습관은 의지가 아니라 '설계'. 작은 행동을 정체성의 투표로 쌓으면 복리로 사람이 바뀐다.
+**5기둥** — 정체성 기반 · 1% 복리 · 행동변화 4법칙 · 2분 법칙 · 환경설계 > 의지력.
+**내 적용** — Spark에 2분 법칙(1탭)·리셋 없는 복리·Never miss twice로 반영.
+
 ## 진행 일기
 
 > 이 섹션은 vault 변화(git commit·문서 수정·프로젝트 진행)에 따라 자동으로 쌓입니다. 위 요약은 현재 상태, 아래는 시간순 기록.
 
-- **2026-07-05** 초기 수록 — 현재 요약 상태로 책 생성.
-- **2026-06-10** docs: add Atomic Habits resource + Spark design mapping — `Resource - 습관 형성 (Atomic Habits) - James Clear.md`
+### 2026-07-05
+
+초기 수록 — 현재 요약 상태로 책 생성.
+### 2026-06-10
+
+docs: add Atomic Habits resource + Spark design mapping — `Resource - 습관 형성 (Atomic Habits) - James Clear.md`

@@ -30,9 +30,19 @@ summary: 단 하나에 집중 — 도미노·6가지 거짓말·핵심 질문·�
 ## 흔한 실수
 할 일을 늘려 "다 중요"라고 믿는다. 멀티태스킹을 효율로 착각. 의지력이 무한하다 가정하고 중요한 일을 오후로 미룬다.
 
+## 현황
+
+**핵심 메시지** — 성공은 넓히는 게 아니라 '좁히는 것'. 가장 중요한 단 하나에 집중하면 나머지는 쉬워지거나 불필요해진다.
+**기둥** — 도미노 효과 · 6가지 거짓말 · 핵심 질문 · 시간 블로킹 · 목적→우선순위→생산성.
+**내 적용** — Spark의 'primary 스킬 1개 + 오늘의 ONE'으로 구현.
+
 ## 진행 일기
 
 > 이 섹션은 vault 변화(git commit·문서 수정·프로젝트 진행)에 따라 자동으로 쌓입니다. 위 요약은 현재 상태, 아래는 시간순 기록.
 
-- **2026-07-05** 초기 수록 — 현재 요약 상태로 책 생성.
-- **2026-06-10** docs: add The ONE Thing resource + Spark design mapping — `Resource - 원씽 (The ONE Thing) - Gary Keller.md`
+### 2026-07-05
+
+초기 수록 — 현재 요약 상태로 책 생성.
+### 2026-06-10
+
+docs: add The ONE Thing resource + Spark design mapping — `Resource - 원씽 (The ONE Thing) - Gary Keller.md`

@@ -41,9 +41,18 @@ summary: 전체 변동을 집단 사이/집단 안으로 쪼개 F로 평균 차�
 
 일원: `SST=SSB+SSW` · RBD: `SST=SSA+SSB(block)+SSE` · 요인: `TSS=SSA+SSB+SSAB+SSE`.
 
+## 현황
+
+**핵심 한 줄** — 전체 변동을 '집단 사이(SSB)'와 '집단 안(SSW)'으로 쪼개, F=신호/잡음으로 여러 평균이 진짜 다른지 검정.
+**꼭 기억** — 3집단↑에 t검정 반복 금지(다중비교→Tukey), 교호작용 무시 말기, 등분산·정규성 가정 확인.
+
 ## 진행 일기
 
 > 이 섹션은 vault 변화(git commit·문서 수정·프로젝트 진행)에 따라 자동으로 쌓입니다. 위 요약은 현재 상태, 아래는 시간순 기록.
 
-- **2026-07-05** 초기 수록 — 현재 요약 상태로 책 생성.
-- **2026-06-10** docs: add 수리통계학 study notes + organize source PDFs — `07 - 분산분석 ANOVA (0506).md`
+### 2026-07-05
+
+초기 수록 — 현재 요약 상태로 책 생성.
+### 2026-06-10
+
+docs: add 수리통계학 study notes + organize source PDFs — `07 - 분산분석 ANOVA (0506).md`

@@ -73,17 +73,26 @@ if (existsSync(LIB_DIR)) {
     const books = [];
     for (const f of files) {
       const { fm, body } = parseFront(readMd(join(sdir, f)));
-      const _lm = body.match(/^##\s+진행 (?:일기|로그)/m); const _li = _lm ? _lm.index : -1;
-      const mainBody = _li >= 0 ? body.slice(0, _li) : body;
-      const logRaw = _li >= 0 ? body.slice(_li) : "";
-      const logEntries = [...logRaw.matchAll(/^\s*-\s+\*\*(\d{4}-\d{2}-\d{2})\*\*\s*(.*)$/gm)].map((m) => ({ date: m[1], text: m[2].trim() }));
+      const _jm = body.match(/^##\s+(?:진행 일기|기록|진행 로그)/m); const _ji = _jm ? _jm.index : -1;
+      const _hm = body.match(/^##\s+현황/m); const _hi = _hm ? _hm.index : -1;
+      const _cuts = [_ji, _hi].filter((x) => x >= 0); const _first = _cuts.length ? Math.min(..._cuts) : -1;
+      const mainBody = _first >= 0 ? body.slice(0, _first) : body;
+      let overviewMd = "";
+      if (_hi >= 0) { const _endH = _ji > _hi ? _ji : body.length; overviewMd = body.slice(_hi, _endH).replace(/^##[^\n]*\n/, "").trim(); }
+      const overviewHtml = overviewMd ? '<div class="overview">' + mdToHtml(overviewMd) + '</div>' : "";
+      const logRaw = _ji >= 0 ? body.slice(_ji).replace(/^##[^\n]*\n/, "") : "";
+      const logEntries = [];
+      for (const part of logRaw.split(/\n(?=###\s+\d{4}-\d{2}-\d{2})/)) {
+        const em = part.match(/^###[ \t]+(\d{4}-\d{2}-\d{2})[ \t]*(?:[\u2014\u2013-][ \t]*)?([^\n]*)\n?([\s\S]*)$/);
+        if (em) logEntries.push({ date: em[1], title: em[2].trim(), text: em[3].trim() });
+      }
       const dates = logEntries.map((e) => e.date).sort();
       const links = [...body.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1].split("|")[0].trim());
       books.push({
         id: "bk-" + sectors.length + "-" + books.length,
         title: fm.title || f.replace(/\.md$/, "").replace(/^\d+\s*-\s*/, ""),
         status: fm.status || "", summary: fm.summary || "",
-        updated: dates.length ? dates[dates.length - 1] : "", links, logCount: logEntries.length, logEntries, html: mdToHtml(mainBody),
+        updated: dates.length ? dates[dates.length - 1] : "", links, logCount: logEntries.length, logEntries, overviewHtml, html: mdToHtml(mainBody),
       });
     }
     if (books.length) sectors.push({ name: dname.replace(/^\d+\s*-\s*/, ""), books });
@@ -124,9 +133,8 @@ function timelineHtml(entries){
   const ds=entries.map((e)=>e.date).sort();
   const range=ds.length>1?ds[0]+" \u2192 "+ds[ds.length-1]:ds[0];
   let items="";
-  sorted.forEach((e,i)=>{ const safe=/\uc138\ubd80 \ube44\uacf5\uac1c/.test(e.text); items+='<li class="tl-item'+(i>=8?" tl-more":"")+(safe?" tl-safe":"")+'"><span class="tl-dot"></span><time class="tl-date">'+esc(e.date)+'</time><div class="tl-txt">'+inline(e.text)+'</div></li>'; });
-  const more=sorted.length>8?'<button class="tl-toggle" data-tl>\uc774\uc804 \uae30\ub85d '+(sorted.length-8)+'\uac1c \ub354\ubcf4\uae30</button>':"";
-  return '<section class="timeline"><div class="tl-head"><span class="tl-h">\uc9c4\ud589 \uc77c\uae30</span><span class="tl-meta">'+entries.length+'\uac1c \uae30\ub85d \u00b7 '+esc(range)+'</span></div><ol class="tl">'+items+'</ol>'+more+'</section>';
+  sorted.forEach((e,i)=>{ const safe=/세부 비공개/.test(e.text)||/세부 비공개/.test(e.title||""); const label=e.title||e.text.replace(/[*`#>]/g," ").replace(/\s+/g," ").trim().slice(0,50); items+='<details class="jentry'+(safe?" tl-safe":"")+'"'+(i===0?" open":"")+'><summary><span class="jdot"></span><span class="jdate">'+esc(e.date)+'</span><span class="jtitle">'+inline(label)+'</span><span class="jchev">▾</span></summary><div class="jbody">'+mdToHtml(e.text)+'</div></details>'; });
+  return '<section class="journal-sec"><div class="jhead"><span class="tl-h">진행 기록</span><span class="tl-meta">'+entries.length+'개 · '+esc(range)+'</span><button class="jexpand" data-jexpand>모두 펼치기</button></div><div class="journal">'+items+'</div></section>';
 }
 
 // 좌측: 최근 + 섹터→책
@@ -143,7 +151,7 @@ for (const s of sectors) {
 let reader = "";
 for (const s of sectors) for (const b of s.books) {
   reader += '<article class="book" id="' + b.id + '"><div class="book-meta"><span class="sec-tag">' + esc(s.name) + "</span>" + badge(b.status) + (b.updated ? '<span class="upd">최근 ' + esc(b.updated) + "</span>" : "") + "</div>" +
-    '<h1 class="book-h">' + esc(b.title) + "</h1>" + (b.summary ? '<p class="book-sum">' + esc(b.summary) + "</p>" : "") + b.html + timelineHtml(b.logEntries) + "</article>";
+    '<h1 class="book-h">' + esc(b.title) + "</h1>" + (b.summary ? '<p class="book-sum">' + esc(b.summary) + "</p>" : "") + (b.overviewHtml || "") + b.html + timelineHtml(b.logEntries) + "</article>";
 }
 
 const ATLAS_DATA = JSON.stringify({ nodes, edges }).replace(/</g, "\\u003c");
@@ -223,8 +231,33 @@ blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;co
 .tl-safe .tl-dot{background:var(--text-muted)}
 .tl-date{display:block;font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .tl-txt{font-size:14px;margin-top:2px;line-height:1.55}.tl-safe .tl-txt{color:var(--text-secondary)}
+.tl-txt p{margin:7px 0}.tl-txt p:first-child{margin-top:0}.tl-txt ul{margin:6px 0 6px 2px}.tl-txt li{margin:2px 0}
 .tl-toggle{margin:4px 0 0 20px;background:none;border:1px solid var(--border);color:var(--text-secondary);padding:6px 12px;border-radius:var(--radius);font-size:12.5px;cursor:pointer}
 .tl-toggle:hover{border-color:var(--accent);color:var(--accent-text)}
+.overview{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin:2px 0 22px}
+.overview p{margin:7px 0}.overview p:first-child{margin-top:0}.overview p:last-child{margin-bottom:0}
+.overview strong{font-weight:500;color:var(--accent-text)}
+.overview ul{margin:6px 0 6px 2px}.overview li{margin:3px 0}
+.journal-sec{margin-top:6px}
+.jhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.jexpand{margin-left:auto;background:none;border:1px solid var(--border);color:var(--text-secondary);font-size:12px;padding:5px 11px;border-radius:var(--radius);cursor:pointer;white-space:nowrap}
+.jexpand:hover{border-color:var(--accent);color:var(--accent-text)}
+.jhead .tl-h{font-size:16px;font-weight:500}.jhead .tl-meta{font-size:12px;color:var(--text-muted)}
+.journal{position:relative}
+.jentry{border-bottom:1px solid var(--border)}
+.jentry summary{cursor:pointer;list-style:none;display:flex;align-items:flex-start;gap:9px;padding:11px 2px}
+.jentry summary .jdot{margin-top:5px}.jentry summary .jdate{margin-top:1px}.jentry summary .jchev{margin-top:2px}
+.jentry summary::-webkit-details-marker{display:none}
+.jdot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.jentry.tl-safe .jdot{background:var(--text-muted)}
+.jdate{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums;flex:none}
+.jtitle{font-size:15px;font-weight:500;flex:1;min-width:0;white-space:normal;line-height:1.4}
+.jchev{color:var(--text-muted);font-size:11px;flex:none;transition:transform .15s}
+.jentry[open] .jchev{transform:rotate(180deg)}
+.jentry[open] .jtitle{white-space:normal;color:var(--accent-text)}
+.jbody{font-size:15px;line-height:1.8;padding:4px 0 18px 19px;color:var(--text-primary)}
+.jbody p{margin:9px 0}.jbody p:first-child{margin-top:0}.jbody ul{margin:8px 0 8px 2px}.jbody li{margin:3px 0}
+.jbody strong{font-weight:500}.jbody h2,.jbody h3,.jbody h4{font-size:14.5px;font-weight:500;margin:12px 0 4px}
 @media(max-width:760px){
   .app{grid-template-columns:1fr}
   aside{position:sticky;top:0;z-index:20;height:auto;overflow:visible;border-right:none;border-bottom:1px solid var(--border)}
@@ -252,6 +285,7 @@ const SCRIPT = `
   var mapInit=false;
   mapbtn.addEventListener('click', function(e){ e.preventDefault(); reader.style.display='none'; mapview.hidden=false; mapbtn.classList.add('active'); rows.forEach(function(r){r.classList.remove('active');}); if(!mapInit){ mapInit=true; initMap(openBook); } else { window.__atlasResize && window.__atlasResize(); } });
   document.querySelectorAll('[data-tl]').forEach(function(btn){ btn.addEventListener('click', function(){ var sec=btn.closest('.timeline'); sec.classList.toggle('expanded'); btn.textContent = sec.classList.contains('expanded')?'\uc811\uae30':'\uc774\uc804 \uae30\ub85d \ub354\ubcf4\uae30'; }); });
+  document.querySelectorAll('[data-jexpand]').forEach(function(btn){ btn.addEventListener('click', function(){ var sec=btn.closest('.journal-sec'); var ds=[].slice.call(sec.querySelectorAll('details.jentry')); var anyClosed=ds.some(function(d){return !d.open;}); ds.forEach(function(d){d.open=anyClosed;}); btn.textContent=anyClosed?'모두 접기':'모두 펼치기'; }); });
   openBook(${JSON.stringify(defaultId)});
 
   function initMap(open){
