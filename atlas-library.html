@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Library — Frontier Atlas</title>
+<style>
+
+:root{
+  --surface-0:#f7f5f0; --surface-1:#ffffff; --surface-2:#ffffff;
+  --text-primary:#201c16; --text-secondary:#6b645b; --text-muted:#9a9389;
+  --border:rgba(30,24,14,.09); --border-strong:rgba(30,24,14,.17);
+  --accent:#5b4fd6; --accent-text:#4b40b3; --accent-bg:rgba(91,79,214,.09);
+  --code-bg:#f1eef9; --pre-bg:#1e1b2e; --pre-ink:#e7e2ff;
+  --radius:10px; --maxw:860px;
+  --st-champion:#1f9d55; --st-live:#6c5ce7; --st-dead:#c0392b; --st-provisional:#b9822a; --st-guide:#7d766c;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --surface-0:#16140f; --surface-1:#211d16; --surface-2:#26221a;
+    --text-primary:#f2ede4; --text-secondary:#b4ada1; --text-muted:#847d70;
+    --border:rgba(255,255,255,.10); --border-strong:rgba(255,255,255,.20);
+    --accent:#a99cff; --accent-text:#bcb2ff; --accent-bg:rgba(169,156,255,.13);
+    --code-bg:#2b2640; --pre-bg:#121019; --pre-ink:#e7e2ff;
+    --st-champion:#4ccf8a; --st-live:#a99cff; --st-dead:#f0837a; --st-provisional:#e0b667; --st-guide:#a8a196;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--surface-0);color:var(--text-primary);line-height:1.7;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--border);padding:22px 16px;background:var(--surface-1)}
+.brand{display:flex;align-items:center;gap:9px;margin:0}
+.brand svg{width:21px;height:21px;color:var(--accent);flex:none}
+.brand h1{font-size:15px;font-weight:500;margin:0}
+aside .sub{color:var(--text-muted);font-size:12px;margin:3px 0 16px 30px}
+.search{position:relative;margin-bottom:16px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-muted);pointer-events:none}
+#q{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border);border-radius:var(--radius);font-size:16px;background:var(--surface-2);color:var(--text-primary)}
+#q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+a:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.navsec-t{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin:14px 6px 5px}
+.navsec a{display:block;padding:6px 9px;border-radius:7px;color:var(--text-secondary);text-decoration:none;font-size:13px;transition:background .12s,color .12s}
+.navsec a:hover{background:var(--accent-bg);color:var(--accent-text)}
+.navsec a.hide{display:none}
+main{padding:34px 44px;max-width:var(--maxw);width:100%}
+.masthead{margin-bottom:26px}
+.masthead h1{font-size:25px;font-weight:500;margin:0 0 4px}
+.masthead .sub{color:var(--text-secondary);font-size:14px;margin:0}
+.shelf{margin-bottom:30px}
+.shelf-h{display:flex;align-items:baseline;gap:9px;font-size:16px;font-weight:500;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.shelf-n{color:var(--text-muted);font-size:12px;font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{display:flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2);text-decoration:none;color:var(--text-primary);transition:border-color .12s,transform .12s,box-shadow .12s}
+.card:hover{border-color:var(--border-strong);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.card.hide{display:none}
+.spine{width:6px;flex:none;background:var(--sc,var(--st-guide))}
+.card-b{padding:13px 15px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card-t{font-weight:500;font-size:14.5px;line-height:1.35}
+.card-s{color:var(--text-secondary);font-size:12.5px;line-height:1.5}
+.st-champion{--sc:var(--st-champion)}
+.st-live{--sc:var(--st-live)}
+.st-dead{--sc:var(--st-dead)}
+.st-provisional{--sc:var(--st-provisional)}
+.st-guide{--sc:var(--st-guide)}
+.badge{display:inline-block;width:fit-content;font-size:10.5px;font-weight:500;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px;color:color-mix(in srgb,var(--sc) 66%,var(--text-primary));background:color-mix(in srgb,var(--sc) 16%,transparent);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent)}
+.reading{margin-top:36px}
+.book{margin-bottom:44px;padding-top:20px;border-top:1px solid var(--border);scroll-margin-top:16px}
+.book.hide{display:none}
+.book-meta{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sec-tag{font-size:11px;color:var(--accent-text);background:var(--accent-bg);padding:2px 10px;border-radius:999px}
+.book-h{font-size:22px;font-weight:500;margin:2px 0 8px}
+.book-sum{color:var(--text-secondary);margin:0 0 16px;font-size:15px}
+h2,h3{font-weight:500}
+h3{font-size:16px;margin-top:24px}
+p{margin:12px 0}
+code{background:var(--code-bg);padding:1.5px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.87em}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:15px 17px;border-radius:12px;overflow:auto}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-bg);font-weight:500}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;color:var(--text-secondary)}
+.wl{color:var(--accent-text);border-bottom:1px dotted var(--accent)}
+a{color:var(--accent-text)}
+.totop{margin-top:22px;font-size:12px}
+.totop a{color:var(--text-muted);text-decoration:none}
+.totop a:hover{color:var(--accent-text)}
+.foot{color:var(--text-muted);font-size:12px;margin-top:36px;border-top:1px solid var(--border);padding-top:16px}
+@media(max-width:720px){
+  .app{grid-template-columns:1fr}
+  aside{position:sticky;top:0;z-index:20;height:auto;overflow:visible;border-right:none;border-bottom:1px solid var(--border);padding:11px 14px;background:var(--surface-1)}
+  aside .sub{display:none}
+  .brand{display:inline-flex}
+  .search{margin:9px 0 0}
+  #nav{display:none}
+  main{padding:20px 16px;max-width:100%}
+  .masthead{margin-bottom:18px}.masthead h1{font-size:21px}
+  .cards{grid-template-columns:1fr;gap:10px}
+  .book{margin-bottom:34px}.book-h{font-size:20px}
+  pre{font-size:12.5px;padding:13px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+}
+</style></head>
+<body><div class="app">
+<aside>
+<div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2M3 19v-13a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v13M13 19a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2M13 19v-13a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v13"/></svg><h1>My Library</h1></div>
+<div class="sub">Frontier Atlas · 1 섹터 · 2026-07-05 12:16</div>
+<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5 -4.5"/></svg><input id="q" placeholder="책 검색…" autocomplete="off"></div>
+<nav id="nav"><div class="navsec"><div class="navsec-t">서재 안내</div><a href="#bk-0-0" data-t="이 책장 사용법 작업 하나 = 책 한 권, 관련 책은 섹터로. 읽는 법 안내.">이 책장 사용법</a></div></nav>
+</aside>
+<main>
+<div id="top" class="masthead"><h1>나의 책장</h1><div class="sub">작업 하나가 책 한 권. 관련 책은 섹터로 묶입니다. 카드를 눌러 펼쳐 읽으세요.</div></div>
+<div class="shelf"><h2 class="shelf-h">서재 안내 <span class="shelf-n">1권</span></h2><div class="cards"><a class="card" href="#bk-0-0" data-t="이 책장 사용법 작업 하나 = 책 한 권, 관련 책은 섹터로. 읽는 법 안내."><span class="spine st-guide"></span><span class="card-b"><span class="card-t">이 책장 사용법</span><span class="badge st-guide">guide</span><span class="card-s">작업 하나 = 책 한 권, 관련 책은 섹터로. 읽는 법 안내.</span></span></a></div></div>
+<div class="reading"><section class="book" id="bk-0-0" data-t="이 책장 사용법 작업 하나 = 책 한 권, 관련 책은 섹터로. 읽는 법 안내."><div class="book-meta"><span class="sec-tag">서재 안내</span><span class="badge st-guide">guide</span></div><h2 class="book-h">이 책장 사용법</h2><p class="book-sum">작업 하나 = 책 한 권, 관련 책은 섹터로. 읽는 법 안내.</p><h1>이 책장 사용법</h1>
+<p>이곳은 당신의 개인 서재입니다. <code>summit-search</code>·<code>refine-loop</code> 같은 작업이 끝날 때마다, 그 작업에서 배운 것이 <strong>책 한 권</strong>으로 이 책장에 꽂힙니다. 관련된 책끼리는 <strong>섹터</strong>로 묶여요.</p>
+<h2>구조</h2>
+<ul><li><strong>섹터(shelf)</strong> — 관련 책들의 묶음. 예: <code>학업</code>, <code>코딩 프로젝트</code>, <code>글쓰기</code>.</li><li><strong>책(book)</strong> — 작업 하나. 그 안에 개척지(접근·검증 결과·막다른 길)가 챕터로 담김.</li></ul>
+<h2>읽는 법</h2>
+<p>각 책의 내용은 당신 학습 스타일로 쓰여집니다: 한 줄 요지 → 비유 → 단계 → 그림 그리기 → 실제 활용 → 흔한 실수. 성공한 접근(<code>champion</code>)뿐 아니라 실패한 길(<code>dead</code>)도 기록해서 "왜 안 됐는지"까지 배웁니다.</p>
+<h2>첫 책 만들기</h2>
+<p>실제 결과물로 <code>/summit-search</code> 또는 <code>/refine-loop</code>을 한 번 돌리세요. 그러면 이 안내 책 옆에 첫 실제 책이 꽂히고, 적절한 섹터가 자동으로 만들어집니다.</p>
+<blockquote>이 책은 예시 겸 안내용입니다. 지워도 되고, 그대로 둬도 됩니다.</blockquote><p class="totop"><a href="#top">↑ 책장으로</a></p></section></div>
+<div class="foot">이 파일은 build-atlas-html.mjs 가 책장에서 자동 생성합니다. 직접 편집하지 마세요.</div>
+</main>
+</div>
+<script>
+const q=document.getElementById('q');
+const cards=[...document.querySelectorAll('.card')],books=[...document.querySelectorAll('.book')],navs=[...document.querySelectorAll('.navsec a')];
+function hit(el,t){return !t||(el.dataset.t||'').toLowerCase().includes(t)||el.textContent.toLowerCase().includes(t);}
+q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();
+cards.forEach(function(c){c.classList.toggle('hide',!hit(c,t));});
+books.forEach(function(b){b.classList.toggle('hide',!hit(b,t));});
+navs.forEach(function(n){n.classList.toggle('hide',!(!t||(n.dataset.t||'').toLowerCase().includes(t)));});});
+document.querySelectorAll('.card,.navsec a').forEach(function(a){a.addEventListener('click',function(e){var id=a.getAttribute('href');if(id&&id.charAt(0)==='#'){e.preventDefault();var el=document.querySelector(id);if(el)el.scrollIntoView({behavior:'smooth'});}});});
+</script>
+</body></html>
